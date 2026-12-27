@@ -1,79 +1,54 @@
-# PowerCo Customer Churn Prediction
+# PowerCo Customer Churn Prediction & Retention ROI
 
-## Project Overview
+## Executive Summary
 
-This project aims to predict customer churn for PowerCo, a fictional power and gas utility company. By analyzing customer data and building a predictive model, we can identify customers who are likely to churn and develop strategies to retain them.
+This project predicts customer churn for **PowerCo** (a power and gas utility) and translates model probabilities into a **profit-maximizing retention campaign**.
 
-## Data
+The original notebook baseline (`Task 4 - modeling_starter.ipynb`) achieved **90.4% accuracy** but only **4.9% recall**—missing 95% of churning customers due to the ~10% class imbalance. By refactoring into a reproducible Python package (`src/powerco_churn/`), benchmarking class-balanced models with 5-fold stratified CV, and optimizing the decision threshold against retention economics:
 
-The project uses two main datasets:
+* **Recall improved from 4.9% → 37.5%** (`random_forest_balanced`, PR-AUC **0.2883**, ROC-AUC **0.6967**) and up to **50.1%** with `hist_gradient_boosting`.
+* **Positive Campaign ROI:** Sweeping probability thresholds against a 20% retention discount, \$15 outreach cost, and 45% save rate identifies **threshold `0.70`** (targeting 42 high-risk customers at **66.7% precision**) as optimal, generating **+\$574.41 net retention value** on the 25% holdout set (**\$1,646.16** saved margin).
 
-*   `client_data.csv`: Contains information about the clients, including their consumption, contract details, and churn status.
-*   `price_data.csv`: Contains information about the price of electricity and gas over time.
+## Model Benchmark (5-Fold Stratified CV + 25% Holdout)
+
+| Model | CV PR-AUC | Test PR-AUC | Test ROC-AUC | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`random_forest_balanced`** | 0.2544 | **0.2883** | **0.6967** | 0.2737 | 0.3746 | **0.3163** |
+| `hist_gradient_boosting` | **0.2648** | 0.2361 | 0.6739 | 0.1831 | 0.5014 | 0.2683 |
+| `logistic_regression` | 0.1711 | 0.1700 | 0.6442 | 0.1415 | **0.6141** | 0.2300 |
+
+## Visual Results
+
+### Precision-Recall Curve
+![Precision-Recall Curve](reports/pr_curve.png)
+
+### Retention Campaign ROI by Probability Threshold
+![Retention ROI](reports/retention_roi.png)
+
+### Top Churn Drivers (Permutation Importance on PR-AUC)
+![Feature Importance](reports/feature_importance.png)
+
+**Top drivers:** `margin_net_pow_ele`, `margin_gross_pow_ele`, `months_activ`, `origin_up`, `cons_12m`, and `months_modif_prod`.
 
 ## Project Structure
 
-The project is divided into three main tasks, each with its own Jupyter notebook:
+* `src/powerco_churn/`: Modular data loading (`data.py`), model benchmarking (`modeling.py`), ROI/importance analysis (`business.py`), and CLI pipeline (`train.py`).
+* `reports/`: Generated `metrics.json`, `pr_curve.png`, `retention_roi.png`, and `feature_importance.png`.
+* `tests/test_pipeline.py`: Automated `pytest` suite covering data splitting, model benchmarking, ROI sweep, and artifact export.
+* `Task 2 - eda_starter.ipynb`, `Task 3 - feature_engineering.ipynb`, `Task 4 - modeling_starter.ipynb`: Original exploratory notebooks.
 
-1.  **Task 2: Exploratory Data Analysis (EDA):** `Task 2 - eda_starter.ipynb` and `Task 2 - Model Answer - EDA (2).ipynb`
-2.  **Task 3: Feature Engineering:** `Task 3 - feature_engineering.ipynb` and `Task 3 - Model Answer - Feature Engineering.ipynb`
-3.  **Task 4: Modeling:** `Task 4 - modeling_starter.ipynb` and `Task 4 - Model Answer - Modeling.ipynb`
+## Quickstart
 
-## Tasks
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+PYTHONPATH=src python -m powerco_churn.train
+```
 
-### Task 2: Exploratory Data Analysis (EDA)
+Run tests:
 
-In this task, we performed an initial analysis of the data to understand its structure, identify patterns, and gain insights into the factors that might influence customer churn.
-
-Key findings from the EDA include:
-
-*   **Churn Rate:** Approximately 10% of customers have churned.
-*   **Consumption:** The consumption data is highly skewed, with a long right tail, indicating the presence of outliers.
-*   **Sales Channel:** The `channel_sales` feature has a significant impact on churn, with some channels having a higher churn rate than others. The 'MISSING' channel has a churn rate of 7.6%, which suggests it could be an important feature.
-
-### Task 3: Feature Engineering
-
-In this task, we created new features from the existing data to improve the predictive power of our model. The new features include:
-
-*   **Price Sensitivity:**
-    *   Difference between off-peak prices in December and the preceding January.
-    *   Average price changes across different periods (off-peak, peak, mid-peak).
-    *   Maximum price changes across periods and months.
-*   **Tenure:** How long a company has been a client of PowerCo.
-*   **Time-based Features:**
-    *   `months_activ`: Number of months active until the reference date (Jan 2016).
-    *   `months_to_end`: Number of months of the contract left until the reference date (Jan 2016).
-    *   `months_modif_prod`: Number of months since the last modification until the reference date (Jan 2016).
-    *   `months_renewal`: Number of months since the last renewal until the reference date (Jan 2016).
-
-### Task 4: Modeling
-
-In this task, we trained a Random Forest classifier to predict customer churn. The process included:
-
-1.  **Data Sampling:** The data was split into training (75%) and testing (25%) sets.
-2.  **Model Training:** A Random Forest classifier with 1000 estimators was trained on the training data.
-3.  **Evaluation:** The model's performance was evaluated using the following metrics:
-    *   **Accuracy:** 90.4%
-    *   **Precision:** 81.8%
-    *   **Recall:** 4.9%
-
-The model is very good at predicting customers who will not churn, but it is not good at predicting customers who will churn. The low recall score indicates that the model is not able to identify a high percentage of the churners.
-
-## How to Run
-
-To run the project, you can execute the Jupyter notebooks in the following order:
-
-1.  `Task 2 - eda_starter.ipynb`
-2.  `Task 3 - feature_engineering.ipynb`
-3.  `Task 4 - modeling_starter.ipynb`
-
-Make sure you have all the required libraries installed.
-
-## Key Findings & Conclusion
-
-*   Net margin and consumption over 12 months are the top drivers for churn.
-*   Margin on power subscription is also an influential driver.
-*   Time-based features, such as tenure and months since the last contract update, are important predictors.
-*   Price sensitivity is a weak contributor to churn.
-
-The Random Forest model has a high accuracy but a low recall. This means that while it can accurately predict non-churners, it struggles to identify churners. To improve the model, further feature engineering and parameter tuning are needed.
+```bash
+pip install pytest
+pytest -v
+```
