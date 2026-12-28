@@ -66,3 +66,27 @@ def test_run_pipeline_exports_artifacts(tmp_path):
     assert (reports_dir / "pr_curve.png").is_file()
     assert (reports_dir / "retention_roi.png").is_file()
     assert (reports_dir / "feature_importance.png").is_file()
+
+
+def test_selected_model_uses_cv_and_threshold_is_fixed(tmp_path):
+    csv_path = _make_synthetic_csv(tmp_path)
+    X, y, _, margin = load_modeling_dataset(csv_path)
+    X_train, X_test, y_train, y_test, _, margin_test = split_dataset(X, y, margin)
+    board, selected, _, probs = evaluate_models(X_train, y_train, X_test, y_test, cv_splits=3)
+    assert selected == board.iloc[0]["model"]
+    assert board["test_pr_auc"].notna().sum() == 1
+    sweep, result = simulate_retention_roi(y_test, probs, margin_test, thresholds=[0.7])
+    assert len(sweep) == 1
+    assert result["threshold"] == 0.7
+
+
+def test_invalid_features_are_rejected(tmp_path):
+    import pytest
+
+    path = _make_synthetic_csv(tmp_path)
+    df = pd.read_csv(path)
+    df["cons_12m"] = df["cons_12m"].astype(object)
+    df.loc[0, "cons_12m"] = "invalid"
+    df.to_csv(path, index=False)
+    with pytest.raises(ValueError):
+        load_modeling_dataset(path)

@@ -18,6 +18,7 @@ def simulate_retention_roi(
     discount_rate: float = 0.20,
     outreach_cost: float = 15.0,
     save_rate: float = 0.45,
+    thresholds: np.ndarray | list[float] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Sweep probability thresholds to maximize expected net retention value."""
     y_arr = np.asarray(y_true, dtype=int)
@@ -25,7 +26,7 @@ def simulate_retention_roi(
     margins = np.maximum(np.asarray(net_margin, dtype=float), 0.0)
 
     rows: list[dict[str, float]] = []
-    for threshold in np.linspace(0.10, 0.90, 17):
+    for threshold in (np.linspace(0.10, 0.90, 17) if thresholds is None else thresholds):
         targeted = p_arr >= threshold
         true_positives = targeted & (y_arr == 1)
         false_positives = targeted & (y_arr == 0)

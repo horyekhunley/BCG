@@ -1,16 +1,6 @@
 {
-  "best_model": "random_forest_balanced",
+  "best_model": "hist_gradient_boosting",
   "leaderboard": [
-    {
-      "model": "random_forest_balanced",
-      "cv_pr_auc": 0.2544,
-      "test_pr_auc": 0.2883,
-      "test_roc_auc": 0.6967,
-      "accuracy": 0.8426,
-      "precision": 0.2737,
-      "recall": 0.3746,
-      "f1": 0.3163
-    },
     {
       "model": "hist_gradient_boosting",
       "cv_pr_auc": 0.2648,
@@ -22,77 +12,99 @@
       "f1": 0.2683
     },
     {
+      "model": "random_forest_balanced",
+      "cv_pr_auc": 0.2544,
+      "test_pr_auc": null,
+      "test_roc_auc": null,
+      "accuracy": null,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
       "model": "logistic_regression",
-      "cv_pr_auc": 0.1711,
-      "test_pr_auc": 0.17,
-      "test_roc_auc": 0.6442,
-      "accuracy": 0.6002,
-      "precision": 0.1415,
-      "recall": 0.6141,
-      "f1": 0.23
+      "cv_pr_auc": 0.1712,
+      "test_pr_auc": null,
+      "test_roc_auc": null,
+      "accuracy": null,
+      "precision": null,
+      "recall": null,
+      "f1": null
     }
   ],
   "optimal_roi": {
-    "threshold": 0.7,
-    "targeted_customers": 42.0,
-    "precision": 0.6667,
-    "recall": 0.0789,
-    "f1": 0.1411,
-    "saved_margin": 1646.16,
-    "cannibalization_cost": 441.75,
-    "outreach_cost": 630.0,
-    "net_retention_value": 574.41
+    "threshold": 0.8,
+    "targeted_customers": 103.0,
+    "precision": 0.6602,
+    "recall": 0.0639,
+    "f1": 0.1165,
+    "saved_margin": 5529.94,
+    "cannibalization_cost": 1920.69,
+    "outreach_cost": 1545.0,
+    "net_retention_value": 2064.25
   },
+  "holdout_roi": {
+    "threshold": 0.8,
+    "targeted_customers": 1.0,
+    "precision": 1.0,
+    "recall": 0.0028,
+    "f1": 0.0056,
+    "saved_margin": 98.65,
+    "cannibalization_cost": 0.0,
+    "outreach_cost": 15.0,
+    "net_retention_value": 83.65
+  },
+  "threshold_selection": "out-of-fold training predictions",
   "top_features": [
     {
-      "feature": "margin_net_pow_ele",
-      "importance_mean": 0.0626931532386156,
-      "importance_std": 0.010727500366805934
-    },
-    {
       "feature": "margin_gross_pow_ele",
-      "importance_mean": 0.05258260336758926,
-      "importance_std": 0.009969505290636603
+      "importance_mean": 0.11862419934190108,
+      "importance_std": 0.007649445130926788
     },
     {
-      "feature": "months_activ",
-      "importance_mean": 0.019530667697621053,
-      "importance_std": 0.006359415128345278
-    },
-    {
-      "feature": "origin_up_lxidpiddsbxsbosboudacockeimpuepw",
-      "importance_mean": 0.019274117934987678,
-      "importance_std": 0.004293902915692017
-    },
-    {
-      "feature": "cons_12m",
-      "importance_mean": 0.012519273936920528,
-      "importance_std": 0.0007408072169592889
-    },
-    {
-      "feature": "months_modif_prod",
-      "importance_mean": 0.012208645629792524,
-      "importance_std": 0.006090773306501638
-    },
-    {
-      "feature": "forecast_meter_rent_12m",
-      "importance_mean": 0.010206700732425755,
-      "importance_std": 0.005452597539365138
-    },
-    {
-      "feature": "cons_last_month",
-      "importance_mean": 0.00981104217695905,
-      "importance_std": 0.002077387928609818
+      "feature": "months_renewal",
+      "importance_mean": 0.04012996162088002,
+      "importance_std": 0.00828812100482019
     },
     {
       "feature": "pow_max",
-      "importance_mean": 0.008784125497611895,
-      "importance_std": 0.0012180069127556948
+      "importance_mean": 0.02850205898067957,
+      "importance_std": 0.00416862037694523
+    },
+    {
+      "feature": "months_to_end",
+      "importance_mean": 0.02540885613387625,
+      "importance_std": 0.001497407159576004
+    },
+    {
+      "feature": "net_margin",
+      "importance_mean": 0.024142760072746728,
+      "importance_std": 0.006128989911723829
+    },
+    {
+      "feature": "origin_up_lxidpiddsbxsbosboudacockeimpuepw",
+      "importance_mean": 0.01939911169643272,
+      "importance_std": 0.0030301219073344053
     },
     {
       "feature": "origin_up_kamkkxfxxuwbdslkwifmmcsiusiuosws",
-      "importance_mean": 0.0078275710936471,
-      "importance_std": 0.0039488513792243106
+      "importance_mean": 0.011989486711874758,
+      "importance_std": 0.0032684658108665023
+    },
+    {
+      "feature": "cons_gas_12m",
+      "importance_mean": 0.00869778224270808,
+      "importance_std": 0.0033261713564033965
+    },
+    {
+      "feature": "months_activ",
+      "importance_mean": 0.008683326726666912,
+      "importance_std": 0.004423947163448935
+    },
+    {
+      "feature": "forecast_meter_rent_12m",
+      "importance_mean": 0.0076726218172338545,
+      "importance_std": 0.003397538792133816
     }
   ]
 }

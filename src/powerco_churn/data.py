@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -18,14 +19,21 @@ def load_modeling_dataset(
     df = pd.read_csv(csv_path)
     drop_cols = [col for col in df.columns if col.startswith("Unnamed:") or col in {"id", "churn"}]
 
-    y = df["churn"].astype(int)
+    required = {"churn", "net_margin"}
+    missing = required.difference(df.columns)
+    if missing:
+        raise ValueError(f"Missing required columns: {sorted(missing)}")
+    target = pd.to_numeric(df["churn"], errors="raise")
+    if not target.isin([0, 1]).all():
+        raise ValueError("churn must contain only binary labels 0 and 1.")
+    y = target.astype(int)
     ids = df["id"].astype(str) if "id" in df.columns else pd.Series(df.index.astype(str))
-    net_margin = (
-        pd.to_numeric(df["net_margin"], errors="coerce").fillna(0.0)
-        if "net_margin" in df.columns
-        else pd.Series(0.0, index=df.index)
-    )
-    X = df.drop(columns=drop_cols).apply(pd.to_numeric, errors="coerce").fillna(0.0)
+    if ids.duplicated().any():
+        raise ValueError("Customer IDs must be unique.")
+    net_margin = pd.to_numeric(df["net_margin"], errors="raise")
+    X = df.drop(columns=drop_cols).apply(pd.to_numeric, errors="raise")
+    if not np.isfinite(X.to_numpy(dtype=float)).all():
+        raise ValueError("Features must be finite. Handle missing values explicitly before training.")
     return X, y, ids, net_margin
 
 

@@ -69,31 +69,30 @@ def evaluate_models(
     cv = StratifiedKFold(n_splits=cv_splits, shuffle=True, random_state=random_state)
 
     rows: list[dict[str, Any]] = []
-    fitted: dict[str, tuple[Any, np.ndarray]] = {}
-
+    scores: dict[str, float] = {}
     for name, model in models.items():
-        cv_pr_auc = float(
-            cross_val_score(model, X_train, y_train, cv=cv, scoring="average_precision").mean()
-        )
-        model.fit(X_train, y_train)
-        y_prob = model.predict_proba(X_test)[:, 1]
-        y_pred = (y_prob >= 0.5).astype(int)
-        fitted[name] = (model, y_prob)
+        score = float(cross_val_score(
+            model, X_train, y_train, cv=cv, scoring="average_precision"
+        ).mean())
+        scores[name] = score
+        rows.append({"model": name, "cv_pr_auc": round(score, 4)})
 
-        rows.append(
-            {
-                "model": name,
-                "cv_pr_auc": round(cv_pr_auc, 4),
-                "test_pr_auc": round(float(average_precision_score(y_test, y_prob)), 4),
-                "test_roc_auc": round(float(roc_auc_score(y_test, y_prob)), 4),
-                "accuracy": round(float(accuracy_score(y_test, y_pred)), 4),
-                "precision": round(float(precision_score(y_test, y_pred, zero_division=0)), 4),
-                "recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 4),
-                "f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
-            }
+    # Select using training folds only. Keep full precision for selection.
+    best_name = max(scores, key=scores.get)
+    best_model = models[best_name].fit(X_train, y_train)
+    best_probs = best_model.predict_proba(X_test)[:, 1]
+    y_pred = (best_probs >= 0.5).astype(int)
+    leaderboard = pd.DataFrame(rows).sort_values("cv_pr_auc", ascending=False).reset_index(drop=True)
+    metrics = {
+        "test_pr_auc": round(float(average_precision_score(y_test, best_probs)), 4),
+        "test_roc_auc": round(float(roc_auc_score(y_test, best_probs)), 4),
+        "accuracy": round(float(accuracy_score(y_test, y_pred)), 4),
+        "precision": round(float(precision_score(y_test, y_pred, zero_division=0)), 4),
+        "recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 4),
+        "f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
+    }
+    for key, value in metrics.items():
+        leaderboard[key] = pd.Series(
+            [value if name == best_name else None for name in leaderboard["model"]], dtype=object
         )
-
-    leaderboard = pd.DataFrame(rows).sort_values(by="test_pr_auc", ascending=False).reset_index(drop=True)
-    best_name = str(leaderboard.iloc[0]["model"])
-    best_model, best_probs = fitted[best_name]
     return leaderboard, best_name, best_model, best_probs

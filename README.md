@@ -2,27 +2,26 @@
 
 ## Executive Summary
 
-This project predicts customer churn for **PowerCo** (a power and gas utility) and translates model probabilities into a **profit-maximizing retention campaign**.
+PowerCo predicts customer churn and simulates the economics of a retention campaign. Models are selected by five-fold training cross-validation using average precision. The campaign threshold is selected from out-of-fold training predictions and evaluated once on the held-out set.
 
-The original notebook baseline (`Task 4 - modeling_starter.ipynb`) achieved **90.4% accuracy** but only **4.9% recall**—missing 95% of churning customers due to the ~10% class imbalance. By refactoring into a reproducible Python package (`src/powerco_churn/`), benchmarking class-balanced models with 5-fold stratified CV, and optimizing the decision threshold against retention economics:
+## Model Benchmark
 
-* **Recall improved from 4.9% → 37.5%** (`random_forest_balanced`, PR-AUC **0.2883**, ROC-AUC **0.6967**) and up to **50.1%** with `hist_gradient_boosting`.
-* **Positive Campaign ROI:** Sweeping probability thresholds against a 20% retention discount, \$15 outreach cost, and 45% save rate identifies **threshold `0.70`** (targeting 42 high-risk customers at **66.7% precision**) as optimal, generating **+\$574.41 net retention value** on the 25% holdout set (**\$1,646.16** saved margin).
+| Model | CV average precision | Holdout average precision | Holdout ROC-AUC |
+| --- | ---: | ---: | ---: |
+| Hist gradient boosting | 0.2648 | 0.2361 | 0.6739 |
+| Random forest | 0.2544 | — | — |
+| Logistic regression | 0.1712 | — | — |
 
-## Model Benchmark (5-Fold Stratified CV + 25% Holdout)
+The selected threshold was 0.80. On the holdout it targeted one customer and produced a simulated net value of $83.65 under the stated assumptions. This is a very small targeted sample and should not be treated as a reliable estimate of campaign impact. The training out-of-fold sweep and fixed-threshold holdout results are stored separately in `reports/metrics.json`.
 
-| Model | CV PR-AUC | Test PR-AUC | Test ROC-AUC | Precision | Recall | F1 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`random_forest_balanced`** | 0.2544 | **0.2883** | **0.6967** | 0.2737 | 0.3746 | **0.3163** |
-| `hist_gradient_boosting` | **0.2648** | 0.2361 | 0.6739 | 0.1831 | 0.5014 | 0.2683 |
-| `logistic_regression` | 0.1711 | 0.1700 | 0.6442 | 0.1415 | **0.6141** | 0.2300 |
+The model assumes a 20% discount, $15 outreach cost and a 45% save rate. Validate these assumptions with an experiment before making business decisions. Feature availability at prediction time requires a separate audit. The existing holdout was previously used for model selection, so a fresh independent dataset is needed for an unbiased final estimate.
 
 ## Visual Results
 
 ### Precision-Recall Curve
 ![Precision-Recall Curve](reports/pr_curve.png)
 
-### Retention Campaign ROI by Probability Threshold
+### Training Out-of-Fold Retention Value by Threshold
 ![Retention ROI](reports/retention_roi.png)
 
 ### Top Churn Drivers (Permutation Importance on PR-AUC)
